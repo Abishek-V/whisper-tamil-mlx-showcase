@@ -48,6 +48,7 @@ function fillSelect(select, chosen) {
 }
 
 function showStatus() {
+  if (!modelByKey($("model-a").value)) return;  // selects not filled yet
   $("status-a").textContent = describe(modelByKey($("model-a").value));
   $("status-b").textContent = describe(modelByKey($("model-b").value));
   $("snippet").textContent = modelByKey($("model-a").value).snippet;
