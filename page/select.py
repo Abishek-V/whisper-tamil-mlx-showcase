@@ -16,6 +16,11 @@ from page import fleurs
 
 N = 40
 SEED = 0
+MAX_CLIP_SECONDS = 30
+
+
+def counts(n: int = N) -> list[int]:
+    return [n - 2 * (n // 3), n // 3, n // 3]
 OUT = Path(__file__).resolve().parents[1] / "results" / "selection.tsv"
 
 
@@ -23,14 +28,13 @@ def select(rows: list[dict], n: int = N, seed: int = SEED) -> list[dict]:
     rng = random.Random(seed)
     by_sentence: dict[str, list[dict]] = {}
     for r in sorted(rows, key=lambda r: r["file_name"]):
-        if r["duration"] <= 30:
+        if r["duration"] <= MAX_CLIP_SECONDS:
             by_sentence.setdefault(r["sentence_id"], []).append(r)
     pool = sorted((rng.choice(v) for _, v in sorted(by_sentence.items())),
                   key=lambda r: (r["duration"], r["file_name"]))
     thirds = [pool[: len(pool) // 3], pool[len(pool) // 3: 2 * len(pool) // 3],
               pool[2 * len(pool) // 3:]]
-    counts = [n - 2 * (n // 3), n // 3, n // 3]
-    picked = [r for third, k in zip(thirds, counts, strict=True) for r in rng.sample(third, k)]
+    picked = [r for third, k in zip(thirds, counts(n), strict=True) for r in rng.sample(third, k)]
     return sorted(picked, key=lambda r: r["duration"])
 
 

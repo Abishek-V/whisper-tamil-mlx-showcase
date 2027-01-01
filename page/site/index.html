@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamil speech-to-text on a Mac: four models compared</title>
+<meta name="description" content="Listen to Tamil clips and compare what four MLX conversions of vasista22's Tamil Whisper models wrote, with the benchmark results.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Tamil speech-to-text on a Mac: four models compared</h1>
+  <p class="credit">The models are <a href="https://huggingface.co/vasista22" target="_blank" rel="noopener">Vasista Sai Lodagala</a>'s
+    (Speech Lab, IIT Madras): Whisper small and medium, fine-tuned for Tamil. Everything you
+    read here was written by their MLX conversions, the files on Hugging Face, with the settings
+    their cards recommend. Nothing runs on this page.</p>
+  <p class="try">To try them live on your own Mac (Apple Silicon), run
+    <code>uvx --from git+https://github.com/Abishek-V/whisper-tamil-mlx-showcase tamil-mlx-demo</code>
+    (<a data-href="github" target="_blank" rel="noopener">details</a>).</p>
+</header>
+
+<main>
+  <section aria-labelledby="bench-h">
+    <h2 id="bench-h">The benchmark: everyday Tamil speech</h2>
+    <p>The real test: <span data-k="benchmark_clips"></span> clips (<span data-k="benchmark_hours"></span>
+      hours) of IndicVoices Tamil, mostly unscripted conversation, released after vasista22's
+      models were last updated. Speeds come from one session on <span data-k="speed_clips"></span>
+      of those clips, every model back to back on the same Mac (<span data-k="speed_date"></span>).</p>
+    <div class="scroll"><table id="bench"></table></div>
+    <p class="note">WER and CER: word and character errors per 100 words or characters; lower
+      is better. Real-time factor: processing time ÷ audio length (0.1 means 6 seconds per
+      minute of audio). Loops: clips where the output repeated itself or ran into the token cap. The 4-bit
+      versions failed the bar set before testing (at most +<span data-k="gate_points"></span> WER
+      points against float16, and no more loops or hangs), so they weren't released. Each card has the
+      details.</p>
+  </section>
+
+  <section aria-labelledby="clips-h">
+    <h2 id="clips-h">Listen: <span data-k="n_clips"></span> read sentences</h2>
+    <p>These clips come from Google's FLEURS Tamil test split: people reading sentences aloud.
+      That's much easier than the benchmark's everyday speech, so the error rates here are
+      lower, and they describe these clips only. The clips were picked at random before any
+      model ran (<a href="#method">how</a>), and every one is shown.</p>
+    <p>Two things in the reference texts count against every model: <span data-k="clips_with_digits"></span>
+      of the clips write numbers as digits where the models write them as words, and
+      <span data-k="clips_with_latin"></span> contain English words in Latin letters where the
+      models write Tamil script.</p>
+    <div class="scroll"><table id="onclips"></table></div>
+
+    <div class="controls" role="group" aria-label="What to show">
+      <fieldset id="model-toggles"><legend>Models</legend></fieldset>
+      <label><input type="checkbox" id="disagree"> Only clips where the shown models differ</label>
+      <label>Order
+        <select id="order">
+          <option value="length">shortest first</option>
+          <option value="errors">most errors first</option>
+          <option value="spread">biggest difference first</option>
+        </select>
+      </label>
+      <label>Show
+        <select id="view">
+          <option value="marked">marked words</option>
+          <option value="written">as written</option>
+        </select>
+      </label>
+    </div>
+    <p class="legend" id="legend">Marked words: <span class="w sub">wrong word</span>
+      <span class="w ins">extra word</span> <span class="w del">missing word</span>, compared with the
+      reference after the benchmark's normalisation. Hover or tap a wrong word to see the
+      reference word.</p>
+    <p id="count" aria-live="polite"></p>
+    <div id="clips"></div>
+  </section>
+
+  <section id="method" aria-labelledby="method-h">
+    <h2 id="method-h">How this was made</h2>
+    <ul>
+      <li><strong>Clips:</strong> from the <span data-k="fleurs_total"></span> recordings of the
+        FLEURS Tamil test split (revision <code data-k="fleurs_revision_short"></code>): recordings
+        longer than <span data-k="max_clip"></span> seconds left out, one recording kept per sentence, then
+        <span data-k="sel_counts"></span> drawn at random from the short, middle and long thirds by length (seed
+        <span data-k="seed"></span>).
+        The list was committed to the repo before any model ran. vasista22 trained on FLEURS'
+        train and dev splits, not on test.</li>
+      <li><strong>Settings:</strong> language "ta", one greedy pass (temperature 0), no text carried
+        from one 30-second window to the next, and a token cap of <span data-k="tokens_base"></span> plus
+        <span data-k="tps"></span> per second of audio (at most <span data-k="max_sample_len"></span>), as the cards recommend. The same settings as the local demo.</li>
+      <li><strong>Scoring:</strong> the benchmark's own normalisation (Unicode NFC, punctuation to
+        spaces, Latin letters lowercased) and <a href="https://github.com/jitsi/jiwer" target="_blank" rel="noopener">jiwer</a>.</li>
+      <li><strong>Machine:</strong> <span data-k="machine"></span>, <span data-k="memory_gb"></span> GB,
+        macOS <span data-k="macos"></span>, MLX <span data-k="mlx"></span>, mlx-whisper
+        <span data-k="mlx_whisper"></span>.</li>
+      <li><strong>Model files</strong> (SHA-256 of weights.safetensors, first 12 characters):
+        <span id="shas"></span>.</li>
+      <li><strong>Code:</strong> <a data-href="github" target="_blank" rel="noopener">this page and the demo</a>;
+        <a data-href="tool" target="_blank" rel="noopener">the benchmark</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Credits and licences.</strong>
+    Models: <a href="https://huggingface.co/vasista22/whisper-tamil-small" target="_blank" rel="noopener">vasista22/whisper-tamil-small</a>
+    and <a href="https://huggingface.co/vasista22/whisper-tamil-medium" target="_blank" rel="noopener">vasista22/whisper-tamil-medium</a>
+    by Vasista Sai Lodagala, Speech Lab, IIT Madras (Apache-2.0), based on
+    <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">OpenAI Whisper</a> (MIT).
+    whisper-large-v3-turbo: OpenAI (MIT), MLX version by mlx-community.
+    Runtime: Apple's <a href="https://github.com/ml-explore/mlx" target="_blank" rel="noopener">MLX</a> and mlx-whisper (MIT).
+    Audio and reference texts: <a href="https://huggingface.co/datasets/google/fleurs" target="_blank" rel="noopener">FLEURS</a>
+    by Google (Conneau et al., 2022), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>;
+    the clips were compressed to MP3 for this page (the models heard the original files).
+    Benchmark data: <a href="https://huggingface.co/datasets/ai4bharat/IndicVoices" target="_blank" rel="noopener">IndicVoices</a>
+    by AI4Bharat (CC BY 4.0).</p>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
