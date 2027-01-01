@@ -121,7 +121,56 @@ function render() {
   }
 }
 
+function chart() {
+  const rows = D.benchmark.filter((r) => r.median_s != null);
+  const W = 640, H = 330, L = 56, R = 20, T = 16, B = 46;
+  const xmax = Math.max(...rows.map((r) => r.median_s)) * 1.12;
+  const ys = rows.map((r) => r.wer), ymin = Math.floor((Math.min(...ys) - 4) / 10) * 10;
+  const ymax = Math.ceil((Math.max(...ys) + 4) / 10) * 10;
+  const x = (v) => L + (v / xmax) * (W - L - R), y = (v) => T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B);
+  const rad = (gb) => 14 * Math.sqrt(gb);  // area proportional to file size
+  const NS = "http://www.w3.org/2000/svg";
+  const s = (tag, attrs, text) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart" });
+  for (let v = ymin; v <= ymax; v += 10) {
+    svg.append(s("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "grid" }));
+    svg.append(s("text", { x: L - 8, y: y(v) + 4, class: "tick", "text-anchor": "end" }, String(v)));
+  }
+  const step = xmax > 1.5 ? 0.5 : 0.25;
+  for (let v = 0; v <= xmax; v += step) {
+    svg.append(s("text", { x: x(v), y: H - B + 18, class: "tick", "text-anchor": "middle" }, `${v} s`));
+  }
+  svg.append(s("text", { x: (L + W - R) / 2, y: H - 6, class: "axis", "text-anchor": "middle" }, "Time per clip (median)"));
+  svg.append(s("text", { x: 14, y: (T + H - B) / 2, class: "axis", "text-anchor": "middle",
+    transform: `rotate(-90 14 ${(T + H - B) / 2})` }, "Word errors per 100 words"));
+  const tip = el("p", { class: "tip", "aria-live": "polite" });
+  const show = (r) => { tip.textContent = `${r.label}${r.released ? "" : " (not released)"}: ${r.wer.toFixed(2)} word errors per 100 words, ${r.median_s.toFixed(2)} s per clip, ${r.weights_gb.toFixed(2)} GB`; };
+  for (const r of [...rows].sort((a, b) => b.weights_gb - a.weights_gb)) {
+    const kind = !r.released ? "dot off" : r.repo && r.repo.startsWith("abysss2/") ? "dot ours" : "dot other";
+    const g = s("g", { tabindex: "0", class: kind });
+    g.append(s("circle", { cx: x(r.median_s), cy: y(r.wer), r: rad(r.weights_gb) }));
+    g.append(s("title", {}, r.label));
+    const cx = x(r.median_s), cy = y(r.wer), rr = rad(r.weights_gb);
+    const pos = r.label.includes("4-bit") ? [cx - rr - 4, cy + rr + 12, "end"]
+      : r.label.includes("8-bit") ? [cx, cy - rr - 6, "middle"]
+      : r.label.includes("float16") ? [cx, cy + rr + 15, "middle"]
+      : [cx + rr + 5, cy + 4, "start"];
+    g.append(s("text", { x: pos[0], y: pos[1], class: "lbl", "text-anchor": pos[2] },
+      r.label.replace("Tamil ", "")));
+    g.onmouseenter = g.onfocus = g.onclick = () => show(r);
+    svg.append(g);
+  }
+  $("chart").append(svg, tip);
+  show(rows[0]);
+}
+
 fillNumbers();
+chart();
 benchTable();
 onClipsTable();
 toggles();

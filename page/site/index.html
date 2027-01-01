@@ -9,12 +9,14 @@
 </head>
 <body>
 <header>
-  <h1>Tamil speech-to-text on a Mac: four models compared</h1>
-  <p class="credit">The models are <a href="https://huggingface.co/vasista22" target="_blank" rel="noopener">Vasista Sai Lodagala</a>'s
-    (Speech Lab, IIT Madras): Whisper small and medium, fine-tuned for Tamil. The outputs below
-    were written by their MLX conversions (the files on Hugging Face), next to OpenAI's
-    whisper-large-v3-turbo for comparison, all with the settings the MLX cards recommend.
-    Nothing runs on this page.</p>
+  <h1>Tamil speech-to-text on a Mac: four MLX models compared</h1>
+  <p class="credit">I converted <a href="https://huggingface.co/vasista22" target="_blank" rel="noopener">Vasista Sai Lodagala</a>'s
+    Tamil Whisper models (small and medium, Speech Lab, IIT Madras) to MLX, in float16 and 8-bit,
+    so they run natively on Apple Silicon. The models and their training are theirs. Here is how
+    the conversions did on the benchmark, and what each one wrote on 40 Tamil clips, next to
+    OpenAI's whisper-large-v3-turbo. These are recorded outputs: nothing runs on this page.
+    If you're picking one, start with an 8-bit version: it's about half the size of float16,
+    faster, and just as accurate.</p>
   <p class="try">To try them live on your own Mac (Apple Silicon), run
     <code>uvx --from git+https://github.com/Abishek-V/whisper-tamil-mlx-showcase tamil-mlx-demo</code>
     (<a data-href="github" target="_blank" rel="noopener">details</a>).</p>
@@ -27,6 +29,11 @@
       hours) of IndicVoices Tamil, mostly unscripted conversation, released after vasista22's
       models were last updated. Speeds come from one session on <span data-k="speed_clips"></span>
       of those clips, the models timed back to back on the same Mac (<span data-k="speed_date"></span>).</p>
+    <figure id="chart-fig">
+      <div id="chart" role="img" aria-label="Chart of word errors against time per clip; the same numbers are in the table below."></div>
+      <figcaption>Word errors against time per clip (median). Lower left is better; the circle's
+        area shows the file size. Medium 4-bit wasn't timed, so it isn't shown. Hover over a circle, or tap it, for its numbers.</figcaption>
+    </figure>
     <div class="scroll"><table id="bench"></table></div>
     <p class="note">WER and CER: word and character errors per 100 words or characters; lower
       is better. Real-time factor: processing time ÷ audio length (0.1 means 6 seconds per

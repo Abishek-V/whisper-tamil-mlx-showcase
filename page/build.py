@@ -80,12 +80,14 @@ def benchmark_table(s: dict) -> list[dict]:
         rows.append({"label": label, "repo": repo, "wer": r["wer"], "cer": r["cer"],
                      "loops": r["loops"], "weights_gb": r["weights_gb"],
                      "rtf": speed.get(run, {}).get("rtf"), "released": True,
+                     "median_s": speed.get(run, {}).get("seconds_median"),
                      "gate": (s["gate"].get(run) or {}).get("diff_points")})
     for run, label in NOT_RELEASED:
         r = s["runs"][run]
         rows.append({"label": label, "repo": None, "wer": r["wer"], "cer": r["cer"],
                      "loops": r["loops"], "weights_gb": r["weights_gb"],
                      "rtf": speed.get(run, {}).get("rtf"), "released": False,
+                     "median_s": speed.get(run, {}).get("seconds_median"),
                      "gate": s["gate"][run]["diff_points"]})
     return rows
 

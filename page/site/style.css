@@ -55,3 +55,17 @@ footer { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 12px;
   .row { grid-template-columns: 1fr; gap: 2px; }
   h1 { font-size: 1.4rem; }
 }
+figure { margin: 16px 0 4px; }
+figcaption { color: var(--muted); font-size: 0.9rem; }
+.chart { width: 100%; max-width: 680px; height: auto; display: block; }
+.chart .grid { stroke: var(--line); }
+.chart .tick, .chart .axis { fill: var(--muted); font-size: 12px; }
+.chart .lbl { fill: var(--fg); font-size: 12px; }
+.chart .dot circle { stroke-width: 1.5; cursor: pointer; }
+.chart .ours circle { fill: var(--accent); fill-opacity: 0.35; stroke: var(--accent); }
+.chart .other circle { fill: var(--sub); fill-opacity: 0.3; stroke: var(--sub); }
+.chart .off circle { fill: none; stroke: var(--muted); stroke-dasharray: 3 3; }
+.chart .off .lbl { fill: var(--muted); }
+.chart g:focus { outline: none; }
+.chart g:focus circle { stroke-width: 3; }
+.tip { margin: 4px 0 0; font-size: 0.9rem; min-height: 1.4em; }

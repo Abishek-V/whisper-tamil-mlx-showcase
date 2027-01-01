@@ -1,12 +1,13 @@
 # whisper-tamil-mlx-showcase
 
-Try the Tamil Whisper models converted to MLX on your own Mac, and compare them on recorded
+I converted Vasista Sai Lodagala's Tamil Whisper models to MLX so they run natively on a Mac.
+This repo lets you try them on your own Mac, and builds a page that compares them on recorded
 clips.
 
-**The models are [Vasista Sai Lodagala](https://huggingface.co/vasista22)'s** (Speech Lab, IIT
-Madras): [whisper-tamil-small](https://huggingface.co/vasista22/whisper-tamil-small) and
-[whisper-tamil-medium](https://huggingface.co/vasista22/whisper-tamil-medium), Whisper
-fine-tuned for Tamil. This repo only runs their MLX conversions:
+The models and their training are theirs:
+[whisper-tamil-small](https://huggingface.co/vasista22/whisper-tamil-small) and
+[whisper-tamil-medium](https://huggingface.co/vasista22/whisper-tamil-medium) (Speech Lab, IIT
+Madras), Whisper fine-tuned for Tamil. My conversions, in float16 and 8-bit:
 
 | Model | Card |
 |---|---|
