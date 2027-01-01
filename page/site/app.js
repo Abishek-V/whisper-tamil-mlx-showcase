@@ -75,7 +75,7 @@ function words(out) {
   if (!out.words.length) { p.append(el("span", { class: "empty", text: "(nothing written)" })); return p; }
   for (const w of out.words) {
     const attrs = { class: `w ${w.op}` };
-    if (w.op === "sub") { attrs.title = `reference: ${w.ref}`; attrs.tabindex = "0"; }
+    if (w.op === "sub") { attrs.title = `reference: ${w.ref}`; attrs["data-ref"] = w.ref; attrs.tabindex = "0"; }
     if (w.op === "del") attrs.title = "missing from the output";
     p.append(el("span", attrs, w.w), " ");
   }

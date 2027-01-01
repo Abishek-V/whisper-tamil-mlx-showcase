@@ -11,9 +11,10 @@
 <header>
   <h1>Tamil speech-to-text on a Mac: four models compared</h1>
   <p class="credit">The models are <a href="https://huggingface.co/vasista22" target="_blank" rel="noopener">Vasista Sai Lodagala</a>'s
-    (Speech Lab, IIT Madras): Whisper small and medium, fine-tuned for Tamil. Everything you
-    read here was written by their MLX conversions, the files on Hugging Face, with the settings
-    their cards recommend. Nothing runs on this page.</p>
+    (Speech Lab, IIT Madras): Whisper small and medium, fine-tuned for Tamil. The outputs below
+    were written by their MLX conversions (the files on Hugging Face), next to OpenAI's
+    whisper-large-v3-turbo for comparison, all with the settings the MLX cards recommend.
+    Nothing runs on this page.</p>
   <p class="try">To try them live on your own Mac (Apple Silicon), run
     <code>uvx --from git+https://github.com/Abishek-V/whisper-tamil-mlx-showcase tamil-mlx-demo</code>
     (<a data-href="github" target="_blank" rel="noopener">details</a>).</p>
@@ -25,11 +26,11 @@
     <p>The real test: <span data-k="benchmark_clips"></span> clips (<span data-k="benchmark_hours"></span>
       hours) of IndicVoices Tamil, mostly unscripted conversation, released after vasista22's
       models were last updated. Speeds come from one session on <span data-k="speed_clips"></span>
-      of those clips, every model back to back on the same Mac (<span data-k="speed_date"></span>).</p>
+      of those clips, the models timed back to back on the same Mac (<span data-k="speed_date"></span>).</p>
     <div class="scroll"><table id="bench"></table></div>
     <p class="note">WER and CER: word and character errors per 100 words or characters; lower
       is better. Real-time factor: processing time ÷ audio length (0.1 means 6 seconds per
-      minute of audio). Loops: clips where the output repeated itself or ran into the token cap. The 4-bit
+      minute of audio); a dash means the model wasn't timed in that session. Loops: clips where the output repeated itself or ran into the token cap. The 4-bit
       versions failed the bar set before testing (at most +<span data-k="gate_points"></span> WER
       points against float16, and no more loops or hangs), so they weren't released. Each card has the
       details.</p>
@@ -41,10 +42,10 @@
       That's much easier than the benchmark's everyday speech, so the error rates here are
       lower, and they describe these clips only. The clips were picked at random before any
       model ran (<a href="#method">how</a>), and every one is shown.</p>
-    <p>Two things in the reference texts count against every model: <span data-k="clips_with_digits"></span>
-      of the clips write numbers as digits where the models write them as words, and
-      <span data-k="clips_with_latin"></span> contain English words in Latin letters where the
-      models write Tamil script.</p>
+    <p>Watch for two things in the reference texts: <span data-k="clips_with_digits"></span> of
+      them contain digits and <span data-k="clips_with_latin"></span> contain words in Latin
+      letters. A model that writes these differently (a number as Tamil words, an English word in
+      Tamil script) is counted wrong, as in the benchmark.</p>
     <div class="scroll"><table id="onclips"></table></div>
 
     <div class="controls" role="group" aria-label="What to show">
@@ -64,9 +65,9 @@
         </select>
       </label>
     </div>
-    <p class="legend" id="legend">Marked words: <span class="w sub">wrong word</span>
+    <p class="legend" id="legend">"As written" shows each output before the cleanup. Marked words: <span class="w sub">wrong word</span>
       <span class="w ins">extra word</span> <span class="w del">missing word</span>, compared with the
-      reference after the benchmark's normalisation. Hover or tap a wrong word to see the
+      reference after the benchmark's normalisation. Hover over a wrong word, or tap it, to see the
       reference word.</p>
     <p id="count" aria-live="polite"></p>
     <div id="clips"></div>
@@ -84,9 +85,11 @@
         train and dev splits, not on test.</li>
       <li><strong>Settings:</strong> language "ta", one greedy pass (temperature 0), no text carried
         from one 30-second window to the next, and a token cap of <span data-k="tokens_base"></span> plus
-        <span data-k="tps"></span> per second of audio (at most <span data-k="max_sample_len"></span>), as the cards recommend. The same settings as the local demo.</li>
-      <li><strong>Scoring:</strong> the benchmark's own normalisation (Unicode NFC, punctuation to
-        spaces, Latin letters lowercased) and <a href="https://github.com/jitsi/jiwer" target="_blank" rel="noopener">jiwer</a>.</li>
+        <span data-k="tps"></span> per second of audio (at most <span data-k="max_sample_len"></span>), as the MLX cards recommend. The same settings as the local demo.</li>
+      <li><strong>Scoring:</strong> as in the benchmark, each output first goes through its cleanup
+        (a phrase repeated more than twice in a row is cut to two copies; words in scripts other
+        than Tamil and Latin are dropped), then both texts are normalised (Unicode NFC,
+        punctuation to spaces, Latin letters lowercased) and scored with <a href="https://github.com/jitsi/jiwer" target="_blank" rel="noopener">jiwer</a>.</li>
       <li><strong>Machine:</strong> <span data-k="machine"></span>, <span data-k="memory_gb"></span> GB,
         macOS <span data-k="macos"></span>, MLX <span data-k="mlx"></span>, mlx-whisper
         <span data-k="mlx_whisper"></span>.</li>

@@ -44,6 +44,9 @@ select { font: inherit; padding: 3px 6px; }
 .ref .text { font-weight: 500; }
 .text { margin: 0; font-size: 1.05rem; }
 .w.sub { color: var(--sub); text-decoration: underline wavy; text-underline-offset: 3px; cursor: help; }
+.w.sub:focus { outline: none; }
+.w.sub:focus::after { content: " → " attr(data-ref); color: var(--fg); text-decoration: none;
+                      display: inline-block; font-style: normal; }
 .w.ins { color: var(--ins); font-style: italic; }
 .w.del { color: var(--del); text-decoration: line-through; }
 .empty { color: var(--muted); font-style: italic; }

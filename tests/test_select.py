@@ -24,3 +24,11 @@ def test_deterministic_and_rules():
 def test_all_lengths_represented():
     d = sorted(r["duration"] for r in select(fake_rows()))
     assert d[0] < 10 and d[-1] > 25
+
+
+def test_fleurs_quotes_are_undone():
+    from page.fleurs import unquote
+
+    assert unquote('"இந்த ""அர்த்தமற்ற"" என்று."') == 'இந்த "அர்த்தமற்ற" என்று.'
+    assert unquote('"""இது முடிவு""."') == '"இது முடிவு".'
+    assert unquote("சாதாரண வாக்கியம்.") == "சாதாரண வாக்கியம்."

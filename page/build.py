@@ -4,7 +4,7 @@ Every number on the page comes from results files: the benchmark table and speed
 benchmark tool's results/tamil/summary.json at the pinned commit, and the clip outputs from
 results/runs/ here. The page's HTML holds no numbers; app.js fills them from data.js.
 
-Needs ffmpeg on PATH (the clips are compressed to MP3 for the page).
+Needs no download: the clips (MP3) and references are kept in the repo by freeze.py.
 """
 
 import csv
@@ -16,7 +16,7 @@ from pathlib import Path
 import jiwer
 from indic_whisper_mlx.score import normalize
 
-from page import fleurs, select
+from page import select
 from tamil_mlx_demo import models
 
 HERE = Path(__file__).resolve().parent
@@ -93,7 +93,9 @@ def benchmark_table(s: dict) -> list[dict]:
 def page_data() -> dict:
     s = summary()
     session = json.loads((RESULTS / "session.json").read_text())
-    fl = {r["file_name"]: r for r in fleurs.rows()}
+    facts = json.loads((RESULTS / "fleurs.json").read_text())
+    with open(RESULTS / "references.tsv", encoding="utf-8") as f:
+        fl = {r["file_name"]: r for r in csv.DictReader(f, delimiter="\t")}
     with open(RESULTS / "selection.tsv", encoding="utf-8") as f:
         names = [r["file_name"] for r in csv.DictReader(f, delimiter="\t")]
     runs = {}
@@ -131,7 +133,7 @@ def page_data() -> dict:
         "on_clips": on_clips, "clips": clips,
         "clips_with_digits": sum(c["has_digits"] for c in clips),
         "clips_with_latin": sum(c["has_latin"] for c in clips),
-        "fleurs_total": len(fl), "fleurs_revision": session["fleurs_revision"],
+        "fleurs_total": facts["recordings"], "fleurs_revision": facts["revision"],
         "session": {k: session[k] for k in ("machine", "memory_gb", "macos", "mlx",
                                             "mlx_whisper", "started")},
         "weights_sha256": {k: v["weights_sha256"][:12] for k, v in session["models"].items()},
@@ -149,10 +151,8 @@ def build() -> None:
     if SPACE.exists():
         shutil.rmtree(SPACE)
     (SPACE / "audio").mkdir(parents=True)
-    for c in data["clips"]:
-        src = fleurs.audio_path(c["file"].replace(".mp3", ".wav"))
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-ac", "1",
-                        "-b:a", "64k", str(SPACE / "audio" / c["file"])], check=True)
+    for c in data["clips"]:  # the MP3s kept in the repo by freeze.py
+        shutil.copy2(HERE / "audio" / c["file"], SPACE / "audio" / c["file"])
     (SPACE / "data.js").write_text("window.PAGE_DATA = " + json.dumps(data, ensure_ascii=False)
                                    + ";\n", encoding="utf-8")
     for name in ("index.html", "app.js", "style.css"):
