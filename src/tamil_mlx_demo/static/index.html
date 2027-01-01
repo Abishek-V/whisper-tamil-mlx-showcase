@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamil speech-to-text on your Mac</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Tamil speech-to-text on your Mac</h1>
+  <p class="credit">The models are <a href="https://huggingface.co/vasista22" target="_blank" rel="noopener">Vasista Sai Lodagala</a>'s
+    (Speech Lab, IIT Madras), Whisper fine-tuned for Tamil, running here as MLX conversions.
+    Your audio stays on this Mac.</p>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="models-h">
+    <h2 id="models-h">Model</h2>
+    <div class="row">
+      <label for="model-a">Model</label>
+      <select id="model-a"></select>
+      <span class="status" id="status-a"></span>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="compare"> Compare with a second model</label>
+    </div>
+    <div class="row" id="row-b" hidden>
+      <label for="model-b">Second model</label>
+      <select id="model-b"></select>
+      <span class="status" id="status-b"></span>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="audio-h">
+    <h2 id="audio-h">Audio</h2>
+    <div class="row">
+      <button id="record" type="button" class="primary">● Record</button>
+      <span id="timer" aria-live="polite"></span>
+      <span class="or">or</span>
+      <label class="file" for="file">Choose a file</label>
+      <input type="file" id="file" accept="audio/*,video/*">
+    </div>
+    <div id="drop" class="drop">…or drop an audio file here</div>
+    <p class="hint">Speak Tamil. The models were tested on clips of up to 30 seconds; longer
+      audio works but wasn't tested. On silence or a very short clip they can write a sentence
+      nobody said, often in the style of a news bulletin: a known weakness, described in the
+      model cards.</p>
+  </section>
+
+  <p id="message" role="status" aria-live="polite"></p>
+
+  <section id="results" aria-live="polite"></section>
+
+  <div class="row" id="after" hidden>
+    <button id="save" type="button">Save recording and transcript</button>
+    <span id="saved"></span>
+  </div>
+
+  <details class="panel">
+    <summary>Use the chosen model in your own code</summary>
+    <pre><code id="snippet"></code></pre>
+    <p class="hint">These are the settings the model cards recommend: one greedy pass, no text
+      carried between 30-second windows, and a token cap that stops runaway loops.</p>
+  </details>
+</main>
+
+<footer>
+  <p>Models: <a href="https://huggingface.co/vasista22/whisper-tamil-small" target="_blank" rel="noopener">vasista22/whisper-tamil-small</a>
+    and <a href="https://huggingface.co/vasista22/whisper-tamil-medium" target="_blank" rel="noopener">vasista22/whisper-tamil-medium</a>
+    (Apache-2.0), based on OpenAI Whisper (MIT); runtime: Apple's MLX and mlx-whisper (MIT).
+    Accuracy and speed, tested on everyday Tamil speech, are in each model's card.</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

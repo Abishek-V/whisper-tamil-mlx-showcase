@@ -1,0 +1,44 @@
+:root {
+  --bg: #fbfbfa; --fg: #1d1d1f; --muted: #6e6e73; --panel: #ffffff; --line: #e3e3e6;
+  --accent: #0a66c2; --danger: #c0392b;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #161617; --fg: #f2f2f4; --muted: #a1a1a6; --panel: #1f1f21; --line: #333336;
+          --accent: #4ea1f3; --danger: #ff6b5b; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 760px; padding: 24px 20px 48px;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  background: var(--bg); color: var(--fg);
+}
+h1 { font-size: 1.6rem; margin: 0 0 6px; }
+h2 { font-size: 1rem; margin: 0 0 10px; color: var(--muted); font-weight: 600; }
+h3 { font-size: 0.95rem; margin: 0 0 6px; }
+a { color: var(--accent); }
+.credit, .hint, footer, .meta, .status { color: var(--muted); font-size: 0.9rem; }
+.panel, .result {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; margin: 14px 0;
+}
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+select, button, .file {
+  font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--fg); cursor: pointer;
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.recording { background: var(--danger); border-color: var(--danger); color: #fff; }
+input[type=file] { position: absolute; left: -9999px; }
+.file:focus-within { outline: 2px solid var(--accent); }
+.or { color: var(--muted); }
+.drop {
+  margin-top: 10px; padding: 18px; text-align: center; border: 2px dashed var(--line);
+  border-radius: 10px; color: var(--muted);
+}
+.drop.over { border-color: var(--accent); color: var(--accent); }
+.text { font-size: 1.15rem; margin: 0 0 6px; white-space: pre-wrap; }
+#message.error { color: var(--danger); }
+pre { overflow-x: auto; font-size: 0.85rem; background: var(--bg); padding: 10px; border-radius: 8px; }
+summary { cursor: pointer; font-weight: 600; }
+footer { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 12px; }
