@@ -129,32 +129,39 @@ class Engine:
 
     # --- transcription --------------------------------------------------------------------
     def transcribe(self, key: str, audio: np.ndarray) -> dict:
-        import mlx.core as mx
-        import mlx_whisper
-        from mlx_whisper.transcribe import ModelHolder
-
         if self.refresh(key)["state"] != "ready":
             raise LookupError(f"{key} isn't downloaded yet")
-        path = str(self.paths[key])
-        seconds = len(audio) / SAMPLE_RATE
-
-        def run(a: np.ndarray) -> dict:
-            return mlx_whisper.transcribe(a, path_or_hf_repo=path, language=models.LANGUAGE,
-                                          verbose=None, **models.decode_options(len(a) /
-                                                                                SAMPLE_RATE))
-
         with self.lock:
-            ModelHolder.get_model(path, mx.float16)  # load (or switch) outside the timing
-            if key not in self.warm:  # the first call compiles the GPU kernels
-                run(np.zeros(SAMPLE_RATE, dtype=np.float32))
-                self.warm.add(key)
-            t0 = time.perf_counter()
-            result = run(audio)
-            elapsed = time.perf_counter() - t0
-        return {"model": key, "text": result["text"].strip(), "seconds": round(elapsed, 3),
-                "audio_seconds": round(seconds, 2),
-                "rtf": round(elapsed / seconds, 3) if seconds else None,
-                "untested_length": seconds > models.TESTED_SECONDS}
+            result = timed_transcribe(self.paths[key], audio, warm=key not in self.warm)
+            self.warm.add(key)
+        return {"model": key, **result}
+
+
+def timed_transcribe(path: Path | str, audio: np.ndarray, warm: bool) -> dict:
+    """Transcribe with the cards' settings. Loading the model (and, when `warm`, a first call
+    that compiles the GPU kernels) happens outside the timing. Callers serialise calls."""
+    import mlx.core as mx
+    import mlx_whisper
+    from mlx_whisper.transcribe import ModelHolder
+
+    path = str(path)
+
+    def run(a: np.ndarray) -> dict:
+        return mlx_whisper.transcribe(a, path_or_hf_repo=path, language=models.LANGUAGE,
+                                      verbose=None,
+                                      **models.decode_options(len(a) / SAMPLE_RATE))
+
+    ModelHolder.get_model(path, mx.float16)  # load (or switch) outside the timing
+    if warm:
+        run(np.zeros(SAMPLE_RATE, dtype=np.float32))
+    seconds = len(audio) / SAMPLE_RATE
+    t0 = time.perf_counter()
+    result = run(audio)
+    elapsed = time.perf_counter() - t0
+    return {"text": result["text"].strip(), "seconds": round(elapsed, 3),
+            "audio_seconds": round(seconds, 2),
+            "rtf": round(elapsed / seconds, 3) if seconds else None,
+            "untested_length": seconds > models.TESTED_SECONDS}
 
 
 def save(audio: np.ndarray, transcripts: list[dict], folder: Path) -> dict:
