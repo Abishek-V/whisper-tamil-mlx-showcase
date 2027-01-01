@@ -43,3 +43,4 @@ indic-whisper-mlx = { git = "https://github.com/Abishek-V/whisper-tamil-small-ml
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
