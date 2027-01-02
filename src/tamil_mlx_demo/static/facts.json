@@ -1,0 +1,50 @@
+{
+ "benchmark": {
+  "name": "IndicVoices Tamil validation",
+  "clips": 5276,
+  "hours": 8.26,
+  "speed_clips": 500,
+  "speed_date": "2027-01-01",
+  "machine": "Apple M5"
+ },
+ "models": {
+  "small-8bit": {
+   "wer": 63.0,
+   "cer": 28.82,
+   "weights_gb": 0.26,
+   "median_s": 0.287
+  },
+  "small-fp16": {
+   "wer": 62.94,
+   "cer": 28.76,
+   "weights_gb": 0.484,
+   "median_s": 0.349
+  },
+  "medium-8bit": {
+   "wer": 59.35,
+   "cer": 26.02,
+   "weights_gb": 0.818,
+   "median_s": 0.757
+  },
+  "medium-fp16": {
+   "wer": 59.38,
+   "cer": 26.07,
+   "weights_gb": 1.528,
+   "median_s": 0.909
+  },
+  "turbo": {
+   "wer": 89.35,
+   "cer": 52.47,
+   "weights_gb": 1.614,
+   "median_s": 0.735
+  }
+ },
+ "sample": {
+  "file": "sample.mp3",
+  "source": "204942703896695044.mp3",
+  "duration": 11.46,
+  "reference": "பெண்கள்: எந்தவொரு பெண் பயணியும் அசல் திருமண நிலையைப் பொருட்படுத்தாமல் தாங்கள் திருமணமானவர்களாகக் கூறப்படுவது பரிந்துரைக்கப்படுகிறது."
+ },
+ "space": "https://huggingface.co/spaces/abysss2/whisper-tamil-mlx-showcase",
+ "github": "https://github.com/Abishek-V/whisper-tamil-mlx-showcase"
+}

@@ -7,69 +7,98 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+<div id="drop-overlay" aria-hidden="true"><div>Drop the audio file to transcribe it</div></div>
+
 <header>
-  <h1>Tamil speech-to-text on your Mac</h1>
+  <h1>Tamil speech to text, on your Mac</h1>
+  <p class="badges">
+    <span class="badge">Runs on this Mac</span>
+    <span class="badge">Nothing is uploaded</span>
+    <span class="badge">Apple MLX</span>
+  </p>
   <p class="credit">My MLX conversions of <a href="https://huggingface.co/vasista22" target="_blank" rel="noopener">Vasista Sai Lodagala</a>'s
-    Tamil Whisper models (Speech Lab, IIT Madras), running on this Mac. The models and their
-    training are theirs. Your audio stays on this Mac.</p>
+    Tamil Whisper models (Speech Lab, IIT Madras). The models and their training are theirs.</p>
 </header>
 
 <main>
-  <section class="panel" aria-labelledby="models-h">
-    <h2 id="models-h">Model</h2>
-    <div class="row">
-      <label for="model-a">Model</label>
-      <select id="model-a"></select>
-      <span class="status" id="status-a"></span>
+  <section class="hero" aria-label="Transcribe">
+    <div class="choices" role="radiogroup" aria-label="Model">
+      <button type="button" class="choice" role="radio" data-size="small" id="choice-small">
+        <span class="choice-name">Fast</span>
+        <span class="choice-model" id="name-small"></span>
+        <span class="choice-facts" id="facts-small"></span>
+        <span class="choice-status" id="status-small"></span>
+        <span class="bar" id="bar-small"><span></span></span>
+      </button>
+      <button type="button" class="choice" role="radio" data-size="medium" id="choice-medium">
+        <span class="choice-name">More accurate</span>
+        <span class="choice-model" id="name-medium"></span>
+        <span class="choice-facts" id="facts-medium"></span>
+        <span class="choice-status" id="status-medium"></span>
+        <span class="bar" id="bar-medium"><span></span></span>
+      </button>
     </div>
-    <div class="row">
-      <label><input type="checkbox" id="compare"> Compare with a second model</label>
-    </div>
-    <div class="row" id="row-b" hidden>
-      <label for="model-b">Second model</label>
-      <select id="model-b"></select>
-      <span class="status" id="status-b"></span>
-    </div>
-  </section>
 
-  <section class="panel" aria-labelledby="audio-h">
-    <h2 id="audio-h">Audio</h2>
-    <div class="row">
-      <button id="record" type="button" class="primary">● Record</button>
-      <span id="timer" aria-live="polite"></span>
-      <span class="or">or</span>
-      <label class="file" for="file">Choose a file</label>
-      <input type="file" id="file" accept="audio/*,video/*">
+    <div class="recorder">
+      <button id="record" type="button" class="record" aria-label="Start recording">
+        <span class="ring" aria-hidden="true"></span>
+        <span class="dot" aria-hidden="true"></span>
+      </button>
+      <p class="record-label" id="record-label">Press to record, then speak Tamil</p>
+      <p class="timer" id="timer" aria-live="polite"></p>
     </div>
-    <div id="drop" class="drop">…or drop an audio file here</div>
-    <p class="hint">Speak Tamil. The models were tested on clips of up to 30 seconds; longer
-      audio works but wasn't tested. On silence or a very short clip they can write a sentence
-      nobody said, often in the style of a news bulletin: a known weakness, described in the
-      model cards.</p>
+
+    <div class="actions">
+      <label class="button" for="file">Choose a file</label>
+      <input type="file" id="file" accept="audio/*,video/*">
+      <button type="button" class="button" id="sample">Try a sample</button>
+    </div>
+    <p class="hint">or drop an audio file anywhere on this page · <kbd>Space</kbd> starts and stops recording</p>
+
+    <details class="more">
+      <summary>More options</summary>
+      <label><input type="checkbox" id="fp16"> Use the float16 version (larger, no more accurate)</label>
+      <label><input type="checkbox" id="compare"> Compare with a second model:
+        <select id="model-b" aria-label="Second model"></select></label>
+    </details>
   </section>
 
   <p id="message" role="status" aria-live="polite"></p>
 
-  <section id="results" aria-live="polite"></section>
+  <section id="results" aria-label="Transcripts"></section>
 
-  <div class="row" id="after" hidden>
-    <button id="save" type="button">Save recording and transcript</button>
-    <span id="saved"></span>
-  </div>
+  <section class="dev" aria-labelledby="dev-h">
+    <h2 id="dev-h">Under the hood</h2>
 
-  <details class="panel">
-    <summary>Use the chosen model in your own code</summary>
-    <pre><code id="snippet"></code></pre>
-    <p class="hint">These are the settings the model cards recommend: one greedy pass, no text
-      carried between 30-second windows, and a token cap that stops runaway loops.</p>
-  </details>
+    <div class="dev-grid">
+      <div class="panel">
+        <h3>How the models did</h3>
+        <table class="bench">
+          <thead><tr><th>Model</th><th>Word error</th><th>Char error</th><th>Size</th><th>Per clip</th></tr></thead>
+          <tbody id="bench"></tbody>
+        </table>
+        <p class="small" id="bench-note"></p>
+      </div>
+
+      <div class="panel">
+        <h3>Use <span id="snippet-model"></span> in your code</h3>
+        <pre><code id="snippet"></code></pre>
+        <button type="button" class="button small-button" id="copy-snippet">Copy code</button>
+        <p class="small">These are the settings the model cards recommend: one greedy pass, no
+          text carried between 30-second windows, and a token cap that stops runaway loops.
+          The demo uses the same ones.</p>
+      </div>
+    </div>
+
+    <p class="small" id="running"></p>
+  </section>
 </main>
 
 <footer>
   <p>Models: <a href="https://huggingface.co/vasista22/whisper-tamil-small" target="_blank" rel="noopener">vasista22/whisper-tamil-small</a>
     and <a href="https://huggingface.co/vasista22/whisper-tamil-medium" target="_blank" rel="noopener">vasista22/whisper-tamil-medium</a>
     (Apache-2.0), based on OpenAI Whisper (MIT); runtime: Apple's MLX and mlx-whisper (MIT).
-    Accuracy and speed, tested on everyday Tamil speech, are in each model's card.</p>
+    The sample clip is from FLEURS (Google, CC BY 4.0).</p>
 </footer>
 <script src="/static/app.js"></script>
 </body>

@@ -34,7 +34,8 @@ SAVE_DIR = Path.home() / "Downloads" / "tamil-mlx-demo"
 # folders named like the repos, e.g. whisper-tamil-small-mlx-8bit/. Not needed normally.
 LOCAL_ENV = "TAMIL_MLX_DEMO_LOCAL"
 STATIC_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-                ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml"}
+                ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml",
+                ".json": "application/json", ".mp3": "audio/mpeg"}
 
 
 def _hub_dir(repo: str) -> Path:

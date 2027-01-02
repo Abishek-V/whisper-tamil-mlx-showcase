@@ -28,6 +28,7 @@ TOOL_REPO = "https://github.com/Abishek-V/whisper-tamil-small-mlx"
 TOOL_COMMIT = "5194ee8b9f154aba15d388526e49278546afe389"  # = tool.uv.sources rev (tested)
 SPACE_ID = "abysss2/whisper-tamil-mlx-showcase"
 GITHUB = "https://github.com/Abishek-V/whisper-tamil-mlx-showcase"
+DEMO_STATIC = ROOT / "src" / "tamil_mlx_demo" / "static"
 
 # Page models, in display order: (key in results/runs, benchmark run name, label, repo)
 MODELS = [
@@ -148,8 +149,48 @@ def page_data() -> dict:
     }
 
 
+def sample_clip(clips: list[dict]) -> dict:
+    """The demo's "Try a sample" clip, picked by a rule so it is typical, not the best one:
+    among clips of 8-15 s without digits or Latin, the one whose small 8-bit word error rate
+    is closest to the median of all the clips (the first such clip on a tie)."""
+    def rate(c: dict) -> float:
+        return c["outputs"]["small-8bit"]["errors"] / c["ref_words"]
+
+    rates = sorted(rate(c) for c in clips)
+    n = len(rates)
+    median = rates[n // 2] if n % 2 else (rates[n // 2 - 1] + rates[n // 2]) / 2
+    pool = [c for c in clips if 8 <= c["duration"] <= 15
+            and not c["has_digits"] and not c["has_latin"]]
+    return min(pool, key=lambda c: abs(rate(c) - median))
+
+
+def demo_facts(data: dict) -> dict:
+    """The benchmark numbers and sample clip the local demo shows, from the same results."""
+    rows = {r["repo"]: r for r in data["benchmark"] if r["repo"]}
+    clip = sample_clip(data["clips"])
+    return {
+        "benchmark": {"name": "IndicVoices Tamil validation", "clips": data["benchmark_clips"],
+                      "hours": data["benchmark_hours"], "speed_clips": data["speed_clips"],
+                      "speed_date": data["speed_date"], "machine": data["session"]["machine"]},
+        "models": {key: {k: rows[repo][k] for k in ("wer", "cer", "weights_gb", "median_s")}
+                   for key, _, _, repo in MODELS},
+        "sample": {"file": "sample.mp3", "source": clip["file"], "duration": clip["duration"],
+                   "reference": clip["reference"]},
+        "space": f"https://huggingface.co/spaces/{SPACE_ID}",
+        "github": GITHUB,
+    }
+
+
+def write_demo_facts(data: dict) -> None:
+    facts = demo_facts(data)
+    (DEMO_STATIC / "facts.json").write_text(json.dumps(facts, ensure_ascii=False, indent=1)
+                                            + "\n", encoding="utf-8")
+    shutil.copy2(HERE / "audio" / facts["sample"]["source"], DEMO_STATIC / "sample.mp3")
+
+
 def build() -> None:
     data = page_data()
+    write_demo_facts(data)
     if SPACE.exists():
         shutil.rmtree(SPACE)
     (SPACE / "audio").mkdir(parents=True)

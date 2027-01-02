@@ -38,3 +38,16 @@ def test_benchmark_table_comes_from_the_summary():
     assert rows["Tamil small, 8-bit"]["wer"] == s["runs"]["small-8bit-stable"]["wer"]
     assert rows["Tamil small, 4-bit"]["released"] is False
     assert all(r["released"] for r in rows.values() if r["repo"])
+
+
+@pytest.mark.skipif(not (build.TOOL / ".git").exists(), reason="benchmark repo not alongside")
+def test_demo_facts_are_current():
+    import json
+
+    data = build.page_data()
+    facts = build.demo_facts(data)
+    assert json.loads((build.DEMO_STATIC / "facts.json").read_text()) == facts
+    wer = build.summary()["runs"]["small-8bit-stable"]["wer"]
+    assert facts["models"]["small-8bit"]["wer"] == wer
+    assert ((build.DEMO_STATIC / "sample.mp3").read_bytes()
+            == (build.HERE / "audio" / facts["sample"]["source"]).read_bytes())
